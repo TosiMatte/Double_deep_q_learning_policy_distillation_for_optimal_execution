@@ -1,0 +1,84 @@
+seed: 42
+task: train
+runtime:
+  seed: 42
+  num_threads: 4
+  use_cuda: true
+log_dir: C:/Users/tosim/Desktop/Magistrale/Tesi magistrale/Final/data/log/Test/student
+buffer_size: 200000
+q_learning: true
+io_conf:
+  train_sampler: Sampler
+  test_sampler: TestSampler
+  test_logger: DFLogger
+resources:
+  num_cpus: 8
+  num_gpus: 0
+  device: cpu
+train_paths:
+  raw_dir: C:/Users/tosim/Desktop/Magistrale/Tesi magistrale/Final/data/processed/
+  order_dir: C:/Users/tosim/Desktop/Magistrale/Tesi magistrale/Final/data/orders/train/
+valid_paths:
+  raw_dir: C:/Users/tosim/Desktop/Magistrale/Tesi magistrale/Final/data/processed/
+  order_dir: C:/Users/tosim/Desktop/Magistrale/Tesi magistrale/Final/data/orders/valid/
+test_paths:
+  raw_dir: C:/Users/tosim/Desktop/Magistrale/Tesi magistrale/Final/data/processed/
+  order_dir: C:/Users/tosim/Desktop/Magistrale/Tesi magistrale/Final/data/orders/test/
+env_conf:
+  name: StockEnv_Acc
+  max_step_num: 237
+  limit: 10
+  time_interval: 30
+  interval_num: 8
+  features:
+    - name: raw
+      type: range
+      loc: C:/Users/tosim/Desktop/Magistrale/Tesi magistrale/Final/data/processed/
+      size: 180
+  obs:
+    name: StudentObs
+    config: {}
+  action:
+    name: Static_Action
+    config:
+      action_num: 21
+      action_map: [0.0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1.0]
+  reward:
+    VP_Penalty_small_vec:
+      penalty: 10
+      coefficient: 1.0
+    PA_Penalty:
+      penalty: 10
+      coefficient: 0.5
+    FFR_Terminal:
+      target_ffr: 100
+      ffr_scale: 5.0
+      coefficient: 1.0
+policy_conf:
+  name: DoubleQDistillPolicy
+  config:
+    discount_factor: 0.99
+    estimation_step: 1
+    target_update_freq: 200
+    eps_train: 0.1
+    eps_test: 0.0
+    max_grad_norm: 10.0
+    distill_coef: 0.1
+    distill_temp: 1.0
+    teacher_path: C:/Users/tosim/Desktop/Magistrale/Tesi magistrale/Final/data/log/Test/teacher/policy_best
+network_conf:
+  name: StudentQ
+  config:
+    hidden_size: 128
+    out_shape: 21
+    fc_size: 32
+    cnn_shape: [30, 6]
+optim:
+  lr: 5e-5
+  batch_size: 512
+  max_epoch: 30
+  step_per_epoch: 20
+  collect_per_step: 7500
+  repeat_per_collect: 5
+  early_stopping: 5
+  weight_decay: 0.0

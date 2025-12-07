@@ -1,0 +1,9 @@
+.idea/
+__pycache__/
+*.py[cod]
+data/log/
+data/raw/
+data/processed/
+data/orders/
+*.pkl
+*.tfevents.*
